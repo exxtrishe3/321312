@@ -1,0 +1,35 @@
+name: Build Nocturne Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'opium_fl_overlay.py'
+      - '.github/workflows/build-exe.yml'
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install PyQt6 pywin32 pyinstaller
+
+      - name: Build single-file EXE
+        run: |
+          pyinstaller --onefile --noconsole --clean --name "Nocturne_Opium_Abyss" --hidden-import=win32gui --hidden-import=win32con opium_fl_overlay.py
+
+      - name: Upload EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nocturne_Opium_Abyss-windows
+          path: dist/Nocturne_Opium_Abyss.exe
